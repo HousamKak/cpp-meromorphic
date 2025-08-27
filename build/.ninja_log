@@ -1,0 +1,13 @@
+# ninja log v7
+39	15379	7779954566063313	CMakeFiles/MeromorphicCollatz.dir/src/Complex.cpp.obj	ffb891afb2eb7dac
+46	15355	7779954566143291	CMakeFiles/MeromorphicCollatz.dir/src/MeromorphicCollatz.cpp.obj	2ae68366d62e5c02
+29	17440	7779954565963232	CMakeFiles/MeromorphicCollatz.dir/src/main.cpp.obj	aa0a48b3bea81d09
+62	18571	7779954566303342	CMakeFiles/MeromorphicCollatz.dir/src/Application.cpp.obj	f6ab30224229e95a
+54	19650	7779954566223303	CMakeFiles/MeromorphicCollatz.dir/src/FractalRenderer.cpp.obj	a088656e371106dc
+19650	20646	7779954762180241	MeromorphicCollatz.exe	836f6496ff3a71e2
+37	5078	7779959239875784	CMakeFiles/MeromorphicCollatz.dir/src/Complex.cpp.obj	cd98ac9217a0e791
+46	5122	7779959239960965	CMakeFiles/MeromorphicCollatz.dir/src/MeromorphicCollatz.cpp.obj	59d3e0a3fdc95188
+27	6225	7779959239770626	CMakeFiles/MeromorphicCollatz.dir/src/main.cpp.obj	ad4b12a5683e6dae
+63	6602	7779959240121069	CMakeFiles/MeromorphicCollatz.dir/src/Application.cpp.obj	ad0b79cc1c39a285
+54	6753	7779959240041015	CMakeFiles/MeromorphicCollatz.dir/src/FractalRenderer.cpp.obj	4542799b97e9bc96
+6753	7262	7779959307031739	MeromorphicCollatz.exe	c06238140a162024

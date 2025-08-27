@@ -1,0 +1,3 @@
+D:/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic/build/CMakeFiles/MeromorphicCollatz.dir
+D:/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic/build/CMakeFiles/edit_cache.dir
+D:/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic/build/CMakeFiles/rebuild_cache.dir

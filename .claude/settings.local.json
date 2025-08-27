@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(touch:*)",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"pacman -S --needed --noconfirm mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc mingw-w64-x86_64-mpfr mingw-w64-x86_64-gmp mingw-w64-x86_64-sfml mingw-w64-x86_64-pkg-config\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"pkg-config --modversion mpfr gmp && pkg-config --libs sfml-graphics\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"cd ''/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp mermomorphic'' && chmod +x build.sh && ./build.sh\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"cd ''/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp mermomorphic'' && rm -rf build && ./build.sh\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"find /mingw64 -name ''libgcc_s_seh-1.dll'' -o -name ''libsfml-graphics-2.dll'' -o -name ''libsfml-system-2.dll'' -o -name ''libsfml-window-2.dll''\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"cd ''/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp mermomorphic/build'' && cp /mingw64/bin/libbrotlicommon.dll /mingw64/bin/libbrotlidec.dll /mingw64/bin/libbz2-1.dll /mingw64/bin/libglib-2.0-0.dll /mingw64/bin/libgraphite2.dll /mingw64/bin/libharfbuzz-0.dll /mingw64/bin/libiconv-2.dll /mingw64/bin/libintl-8.dll /mingw64/bin/libpcre2-8-0.dll /mingw64/bin/libpng16-16.dll /mingw64/bin/zlib1.dll .\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"cd ''/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic'' && chmod +x build.sh && ./build.sh\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"cd ''/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic/build'' && cp /mingw64/bin/libbrotlicommon.dll /mingw64/bin/libbrotlidec.dll /mingw64/bin/libbz2-1.dll /mingw64/bin/libglib-2.0-0.dll /mingw64/bin/libgraphite2.dll /mingw64/bin/libharfbuzz-0.dll /mingw64/bin/libiconv-2.dll /mingw64/bin/libintl-8.dll /mingw64/bin/libpcre2-8-0.dll /mingw64/bin/libpng16-16.dll /mingw64/bin/zlib1.dll .\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libfreetype-6.dll\" \"build\"\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libstdc++-6.dll\" \"build\"\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libwinpthread-1.dll\" \"build\"\")",
+      "Bash(\"D:\\mysys\\usr\\bin\\bash.exe\" -l -c \"pkg-config --version && pkg-config --modversion mpfr gmp && pkg-config --libs sfml-graphics\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libfreetype-6.dll\" \"build\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libstdc++-6.dll\" \"build\")",
+      "Bash(copy \"D:\\mysys\\mingw64\\bin\\libwinpthread-1.dll\" \"build\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
