@@ -3,6 +3,7 @@
 #include <thread>
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 
 // ViewBounds implementation
 Complex ViewBounds::screen_to_complex(int screen_x, int screen_y) const {
@@ -81,9 +82,15 @@ void FractalRenderer::set_color_function(ColorFunction color_fn) {
 void FractalRenderer::render(const ViewBounds& bounds) {
     if (!calculator_) return;
     
+    std::cout << "Starting render with bounds: center=" << bounds.center.to_string() 
+              << ", zoom=" << bounds.zoom << ", size=" << bounds.width << "x" << bounds.height << std::endl;
+    
     // Calculate number of tiles needed
     int tiles_x = (bounds.width + settings_.tile_size - 1) / settings_.tile_size;
     int tiles_y = (bounds.height + settings_.tile_size - 1) / settings_.tile_size;
+    
+    std::cout << "Rendering " << tiles_x << "x" << tiles_y << " = " << (tiles_x * tiles_y) 
+              << " tiles of size " << settings_.tile_size << std::endl;
     
     // Clear render texture
     render_texture_.clear(sf::Color::Black);
@@ -93,9 +100,23 @@ void FractalRenderer::render(const ViewBounds& bounds) {
                           (std::hash<bool>{}(settings_.enable_antialiasing) << 1) ^
                           (std::hash<int>{}(calculator_->max_iterations()) << 2);
     
+    auto render_start = std::chrono::high_resolution_clock::now();
+    const auto total_timeout = std::chrono::seconds(30); // 30 second total timeout
+    
     // Render all tiles
+    int tiles_processed = 0;
     for (int tile_y = 0; tile_y < tiles_y; ++tile_y) {
         for (int tile_x = 0; tile_x < tiles_x; ++tile_x) {
+            // Check total timeout
+            auto current_time = std::chrono::high_resolution_clock::now();
+            if (current_time - render_start > total_timeout) {
+                std::cout << "ERROR: Total render timeout after processing " 
+                          << tiles_processed << "/" << (tiles_x * tiles_y) << " tiles" << std::endl;
+                render_texture_.display();
+                render_texture_valid_ = true;
+                return;
+            }
+            
             // Create tile key
             TileKey key;
             key.tile_x = tile_x;
@@ -109,6 +130,7 @@ void FractalRenderer::render(const ViewBounds& bounds) {
             std::unique_ptr<CachedTile> tile;
             auto cache_it = tile_cache_.find(key);
             if (cache_it != tile_cache_.end()) {
+                std::cout << "Cache hit for tile (" << tile_x << "," << tile_y << ")" << std::endl;
                 tile = std::move(cache_it->second);
                 tile_cache_.erase(cache_it);
                 
@@ -119,6 +141,7 @@ void FractalRenderer::render(const ViewBounds& bounds) {
                 }
                 cache_lru_order_.push_back(key);
             } else {
+                std::cout << "Rendering new tile (" << tile_x << "," << tile_y << ")..." << std::endl;
                 // Render new tile
                 tile = render_tile(key, bounds);
             }
@@ -133,11 +156,22 @@ void FractalRenderer::render(const ViewBounds& bounds) {
                 tile_cache_[key] = std::move(tile);
                 cache_lru_order_.push_back(key);
             }
+            
+            tiles_processed++;
+            
+            // Yield control every few tiles (like JavaScript does)
+            if (tiles_processed % 4 == 0) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
         }
     }
     
     render_texture_.display();
     render_texture_valid_ = true;
+    
+    auto render_end = std::chrono::high_resolution_clock::now();
+    auto total_duration = std::chrono::duration_cast<std::chrono::milliseconds>(render_end - render_start);
+    std::cout << "✓ Render completed in " << total_duration.count() << "ms" << std::endl;
     
     // Clean up cache if needed
     evict_old_tiles();
@@ -236,33 +270,63 @@ void FractalRenderer::render_tile_pixels(CachedTile& tile, const ViewBounds& til
     const int width = tile.width;
     const int height = tile.height;
     
+    std::cout << "Rendering tile at (" << key.tile_x << "," << key.tile_y << ") size " << width << "x" << height << std::endl;
+    
+    auto start_time = std::chrono::high_resolution_clock::now();
+    const auto timeout_duration = std::chrono::milliseconds(5000); // 5 second timeout per tile
+    
     // Render each pixel
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
+            // Check for timeout every 10 pixels
+            if ((y * width + x) % 10 == 0) {
+                auto current_time = std::chrono::high_resolution_clock::now();
+                if (current_time - start_time > timeout_duration) {
+                    std::cout << "WARNING: Tile rendering timeout, filling remaining with black" << std::endl;
+                    // Fill remaining pixels with black and exit
+                    for (int ry = y; ry < height; ++ry) {
+                        for (int rx = (ry == y) ? x : 0; rx < width; ++rx) {
+                            int pixel_idx = (ry * width + rx) * 4;
+                            tile.pixel_data[pixel_idx + 0] = 0;
+                            tile.pixel_data[pixel_idx + 1] = 0;
+                            tile.pixel_data[pixel_idx + 2] = 0;
+                            tile.pixel_data[pixel_idx + 3] = 255;
+                        }
+                    }
+                    tile.texture.update(tile.pixel_data.data());
+                    return;
+                }
+            }
+            
             sf::Color pixel_color;
             
-            if (settings_.enable_antialiasing) {
-                // 2x2 supersampling
-                sf::Color colors[4];
-                for (int sy = 0; sy < 2; ++sy) {
-                    for (int sx = 0; sx < 2; ++sx) {
-                        Complex point = tile_bounds.screen_to_complex(
-                            x * 2 + sx, y * 2 + sy);
-                        IterationResult result = calculator_->iterate(point);
-                        colors[sy * 2 + sx] = color_function_(result);
+            try {
+                if (settings_.enable_antialiasing) {
+                    // 2x2 supersampling
+                    sf::Color colors[4];
+                    for (int sy = 0; sy < 2; ++sy) {
+                        for (int sx = 0; sx < 2; ++sx) {
+                            Complex point = tile_bounds.screen_to_complex(
+                                x * 2 + sx, y * 2 + sy);
+                            IterationResult result = calculator_->iterate(point);
+                            colors[sy * 2 + sx] = color_function_(result);
+                        }
                     }
+                    
+                    // Average the colors
+                    int r = (colors[0].r + colors[1].r + colors[2].r + colors[3].r) / 4;
+                    int g = (colors[0].g + colors[1].g + colors[2].g + colors[3].g) / 4;
+                    int b = (colors[0].b + colors[1].b + colors[2].b + colors[3].b) / 4;
+                    pixel_color = sf::Color(r, g, b);
+                } else {
+                    // Single sample per pixel
+                    Complex point = tile_bounds.screen_to_complex(x, y);
+                    IterationResult result = calculator_->iterate(point);
+                    pixel_color = color_function_(result);
                 }
-                
-                // Average the colors
-                int r = (colors[0].r + colors[1].r + colors[2].r + colors[3].r) / 4;
-                int g = (colors[0].g + colors[1].g + colors[2].g + colors[3].g) / 4;
-                int b = (colors[0].b + colors[1].b + colors[2].b + colors[3].b) / 4;
-                pixel_color = sf::Color(r, g, b);
-            } else {
-                // Single sample per pixel
-                Complex point = tile_bounds.screen_to_complex(x, y);
-                IterationResult result = calculator_->iterate(point);
-                pixel_color = color_function_(result);
+            } catch (const std::exception& e) {
+                std::cerr << "Error computing pixel (" << x << "," << y << "): " << e.what() << std::endl;
+                pixel_color = sf::Color::Red; // Error color
             }
             
             // Store pixel in buffer
@@ -276,6 +340,10 @@ void FractalRenderer::render_tile_pixels(CachedTile& tile, const ViewBounds& til
     
     // Update texture
     tile.texture.update(tile.pixel_data.data());
+    
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+    std::cout << "✓ Tile (" << key.tile_x << "," << key.tile_y << ") completed in " << duration.count() << "ms" << std::endl;
 }
 
 void FractalRenderer::evict_old_tiles() {

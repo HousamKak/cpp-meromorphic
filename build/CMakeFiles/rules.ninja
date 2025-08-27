@@ -42,7 +42,7 @@ rule CUSTOM_COMMAND
 # Rule for re-running cmake.
 
 rule RERUN_CMAKE
-  command = D:\mysys\mingw64\bin\cmake.exe --regenerate-during-build -S"D:\Acadamics and Work\Work\Research\Collatz Conjecture\exploring extended collatz\cpp meromorphic" -B"D:\Acadamics and Work\Work\Research\Collatz Conjecture\exploring extended collatz\cpp meromorphic\build"
+  command = D:\mysys\mingw64\bin\cmake.exe --regenerate-during-build -S"D:\Acadamics and Work\Work\Research\Collatz Conjecture\cpp meromorphic" -B"D:\Acadamics and Work\Work\Research\Collatz Conjecture\cpp meromorphic\build"
   description = Re-running CMake...
   generator = 1
 

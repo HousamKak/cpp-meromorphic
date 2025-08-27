@@ -12,33 +12,90 @@ Application::Application()
       needs_redraw_(true),
       is_dragging_(false),
       show_help_(false),
+      show_grid_(false),
+      show_axes_(false),
+      is_interactive_mode_(false),
       last_render_time_(0.0f),
       frame_count_(0),
       fps_(0.0f),
       adjusting_param_a_(false),
       adjusting_param_m_(false) {
     
-    // Initialize fractal calculator with fast default parameters for responsiveness
-    calculator_ = std::make_unique<MeromorphicCollatz>(
-        Complex(3.0, 0.0),  // param_a
-        Complex(2.0, 0.0),  // param_m
-        64,                 // max_iterations (reduced for faster initial render)
-        100.0              // bailout_radius (reduced for faster computation)
-    );
+    std::cout << "=== APPLICATION CONSTRUCTOR START ===" << std::endl;
     
-    // Initialize renderer with faster settings for responsiveness
-    renderer_ = std::make_unique<FractalRenderer>(DEFAULT_WIDTH, DEFAULT_HEIGHT);
-    renderer_->set_calculator(std::make_unique<MeromorphicCollatz>(*calculator_));
-    renderer_->set_color_function(FractalRenderer::create_smooth_coloring());
+    // Test SFML window creation
+    if (!window_.isOpen()) {
+        std::cerr << "ERROR: SFML window failed to create!" << std::endl;
+        return;
+    }
+    std::cout << "✓ SFML window created successfully" << std::endl;
     
-    // Use smaller tiles and disable antialiasing for initial responsiveness
-    FractalRenderer::RenderSettings fast_settings;
-    fast_settings.tile_size = 32;           // Smaller tiles = less blocking per tile
-    fast_settings.enable_antialiasing = false;  // Disable AA for speed
-    fast_settings.max_cache_tiles = 100;    // Smaller cache for memory efficiency
-    renderer_->set_render_settings(fast_settings);
+    // Test basic Complex number operations
+    try {
+        std::cout << "Testing Complex number operations..." << std::endl;
+        Complex test1(3.0, 0.0);
+        Complex test2(2.0, 0.0);
+        Complex test_result = test1 + test2;
+        std::cout << "✓ Complex numbers working: " << test_result.to_string() << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: Complex number test failed: " << e.what() << std::endl;
+        return;
+    }
+    
+    // Initialize fractal calculator with simple parameters first
+    std::cout << "Initializing calculator..." << std::endl;
+    try {
+        calculator_ = std::make_unique<MeromorphicCollatz>(
+            Complex(3.0, 0.0),  // param_a
+            Complex(2.0, 0.0),  // param_m
+            32,                 // Very low iterations for debugging
+            10.0               // Low bailout for debugging
+        );
+        std::cout << "✓ Calculator initialized" << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: Calculator initialization failed: " << e.what() << std::endl;
+        return;
+    }
+    
+    // Test a simple calculation
+    try {
+        std::cout << "Testing simple calculation..." << std::endl;
+        Complex test_point(0.5, 0.5);
+        IterationResult result = calculator_->iterate(test_point);
+        std::cout << "✓ Simple calculation successful: escaped=" << result.escaped 
+                  << ", iterations=" << result.iterations << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: Simple calculation failed: " << e.what() << std::endl;
+        return;
+    }
+    
+    // Initialize renderer
+    std::cout << "Initializing renderer..." << std::endl;
+    try {
+        renderer_ = std::make_unique<FractalRenderer>(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        std::cout << "✓ Renderer created" << std::endl;
+        
+        renderer_->set_calculator(std::make_unique<MeromorphicCollatz>(*calculator_));
+        std::cout << "✓ Calculator set on renderer" << std::endl;
+        
+        renderer_->set_color_function(FractalRenderer::create_smooth_coloring());
+        std::cout << "✓ Color function set" << std::endl;
+        
+        // Use very fast settings for debugging
+        FractalRenderer::RenderSettings debug_settings;
+        debug_settings.tile_size = 64;           
+        debug_settings.enable_antialiasing = false; 
+        debug_settings.max_cache_tiles = 10;    
+        renderer_->set_render_settings(debug_settings);
+        std::cout << "✓ Render settings applied" << std::endl;
+        
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: Renderer initialization failed: " << e.what() << std::endl;
+        return;
+    }
     
     window_.setVerticalSyncEnabled(true);
+    std::cout << "=== APPLICATION CONSTRUCTOR COMPLETE ===" << std::endl;
 }
 
 Application::~Application() = default;
@@ -71,7 +128,26 @@ bool Application::initialize() {
 }
 
 void Application::run() {
+    std::cout << "=== APPLICATION RUN START ===" << std::endl;
+    
+    // Force an initial render attempt
+    std::cout << "Attempting initial render..." << std::endl;
+    try {
+        renderer_->render(view_bounds_);
+        std::cout << "✓ Initial render completed" << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: Initial render failed: " << e.what() << std::endl;
+    }
+    
+    int frame_counter = 0;
     while (window_.isOpen()) {
+        frame_counter++;
+        
+        // Add periodic debug output
+        if (frame_counter % 60 == 1) {
+            std::cout << "Frame " << frame_counter << " - Window open: " << window_.isOpen() << std::endl;
+        }
+        
         handle_events();
         
         // Update FPS counter
@@ -81,30 +157,55 @@ void Application::run() {
             fps_ = frame_count_ / elapsed;
             frame_count_ = 0;
             frame_clock_.restart();
+            std::cout << "FPS: " << fps_ << std::endl;
         }
         
-        // Render fractal if needed (with optimized settings for responsiveness)
+        // Render fractal if needed
         if (needs_redraw_) {
+            std::cout << "Rendering frame " << frame_counter << std::endl;
             sf::Clock render_clock;
             
-            renderer_->render(view_bounds_);
-            
-            last_render_time_ = render_clock.getElapsedTime().asSeconds();
-            needs_redraw_ = false;
+            try {
+                renderer_->render(view_bounds_);
+                last_render_time_ = render_clock.getElapsedTime().asSeconds();
+                needs_redraw_ = false;
+                std::cout << "✓ Render successful in " << last_render_time_ << "s" << std::endl;
+            } catch (const std::exception& e) {
+                std::cerr << "ERROR: Render failed: " << e.what() << std::endl;
+                needs_redraw_ = false; // Prevent infinite retry
+            }
         }
         
         // Draw everything
         window_.clear(sf::Color::Black);
         
-        // Draw fractal
-        sf::Sprite fractal_sprite(renderer_->get_texture());
-        window_.draw(fractal_sprite);
-        
-        // Draw UI overlay
-        draw_ui();
+        try {
+            // Draw fractal
+            sf::Sprite fractal_sprite(renderer_->get_texture());
+            window_.draw(fractal_sprite);
+            
+            // Draw UI overlay
+            draw_ui();
+            
+        } catch (const std::exception& e) {
+            std::cerr << "ERROR: Drawing failed: " << e.what() << std::endl;
+            // Draw a simple test rectangle to verify SFML is working
+            sf::RectangleShape test_rect(sf::Vector2f(200, 100));
+            test_rect.setFillColor(sf::Color::Red);
+            test_rect.setPosition(100, 100);
+            window_.draw(test_rect);
+        }
         
         window_.display();
+        
+        // Safety exit for debugging
+        if (frame_counter > 1800) { // 30 seconds at 60fps
+            std::cout << "Debug timeout - exiting" << std::endl;
+            break;
+        }
     }
+    
+    std::cout << "=== APPLICATION RUN END ===" << std::endl;
 }
 
 void Application::shutdown() {

@@ -24,6 +24,9 @@ private:
     bool is_dragging_;
     sf::Vector2i last_mouse_pos_;
     bool show_help_;
+    bool show_grid_;
+    bool show_axes_;
+    bool is_interactive_mode_;
     sf::Font font_;
     
     // Performance tracking

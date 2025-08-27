@@ -144,16 +144,16 @@ check_dependencies() {
         missing_deps+=("cmake")
     fi
     
-    if ! command_exists pkg-config; then
+    if ! command_exists pkgconf; then
         missing_deps+=("pkg-config")
     fi
     
     # Check for development libraries
-    if ! pkg-config --exists mpfr; then
+    if ! pkgconf --exists mpfr; then
         missing_deps+=("mpfr-dev")
     fi
     
-    if ! pkg-config --exists sfml-graphics; then
+    if ! pkgconf --exists sfml-graphics; then
         missing_deps+=("sfml-dev")
     fi
     

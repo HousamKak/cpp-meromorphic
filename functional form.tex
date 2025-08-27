@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,mathtools,bm,bbm,hyperref}
+\usepackage[a4paper,margin=1in]{geometry}
+
+\title{A Branch--Free Complex Representation of a Collatz--Type Map via Roots of Unity}
+\author{ }
+\date{ }
+
+% ------------------------------------------------------------------
+% Theorem-like environments
+% ------------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ------------------------------------------------------------------
+% Notation
+% ------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\1}{\mathbbm{1}}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix integers $m\ge2$ and $a\ge1$. Consider the piecewise map on $\Z$ given by
+\[
+x_{n+1}=
+\begin{cases}
+\dfrac{x_n}{m}, & m\mid x_n,\\[2mm]
+a x_n + \bigl(m-(a x_n \bmod m)\bigr), & m\nmid x_n,
+\end{cases}
+\tag{$\star$}
+\]
+i.e.\ divide by $m$ on multiples of $m$, otherwise ``lift'' $a x_n$ up to the next multiple of $m$. We show that $(\star)$ admits an exact, branch--free formula using roots of unity. Let $\omega=\e^{2\pi i/m}$. Writing residue projectors $\delta_r(t)=\frac1m\sum_{k=0}^{m-1}\omega^{k(t-r)}$, we derive a fully expanded complex expression
+\[
+f(x)=B(x)+P(x)\Bigl(\tfrac{x}{m}-B(x)\Bigr),
+\qquad
+P(x)=\frac1m\sum_{j=0}^{m-1}\omega^{jx},
+\]
+with
+\[
+B(x)=a x+\frac{m+1}{2}+\sum_{k=1}^{m-1}\frac{\omega^{k(a x+1)}}{\omega^k-1}.
+\]
+For $x\in\Z$, $P(x)\in\{0,1\}$ and $f(x)$ reproduces $(\star)$. We also give a real (cotangent) variant, discuss exactness/integer output, and comment on iterates and the accelerated two--step dynamics.
+\end{abstract}
+
+\section{Introduction}
+The classical $3x+1$ (Collatz) map sends $x\mapsto x/2$ for even $x$ and $x\mapsto 3x+1$ for odd $x$. A natural $m$--ary generalization is:
+divide by $m$ when divisible; otherwise apply an affine map and lift to the next multiple of $m$. Formally, for fixed integers $m\ge2$, $a\ge1$,
+\begin{equation}\label{eq:piecewise}
+f(x)=
+\begin{cases}
+\dfrac{x}{m}, & m\mid x,\\[2mm]
+a x + \bigl(m-(a x \bmod m)\bigr), & m\nmid x.
+\end{cases}
+\end{equation}
+Equivalently, when $m\nmid x$ we have $f(x)=m\,\ceil{\frac{a x+1}{m}}$. In particular, any non-multiple $x$ is mapped to a multiple of $m$, so the next iterate necessarily divides by $m$.
+
+Our goal is to eliminate the branch in \eqref{eq:piecewise} by introducing a complex projector based on $m$-th roots of unity and then expanding everything into a single closed expression.
+
+\section{Roots-of-unity projectors}
+Let $\omega=\e^{2\pi i/m}$. For $r\in\{0,1,\dots,m-1\}$ define the residue projector
+\begin{equation}\label{eq:delta}
+\delta_r(t)\;=\;\frac1m\sum_{k=0}^{m-1}\omega^{k(t-r)}.
+\end{equation}
+\begin{lemma}[Residue and divisibility projectors]\label{lem:projectors}
+For all $t\in\Z$ and $r\in\{0,\dots,m-1\}$,
+$\delta_r(t)=1$ if $t\equiv r\pmod m$ and $\delta_r(t)=0$ otherwise. In particular,
+\begin{equation}\label{eq:P}
+P(t):=\delta_0(t)=\frac1m\sum_{k=0}^{m-1}\omega^{k t}=
+\begin{cases}
+1,& m\mid t,\\
+0,& m\nmid t.
+\end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+This is the discrete Fourier orthogonality relation.
+\end{proof}
+
+\noindent
+Using \eqref{eq:delta}, the remainder can be written as
+\begin{equation}\label{eq:Rdef}
+R(t)\;:=\;t\bmod m\;=\;\sum_{r=0}^{m-1} r\,\delta_r(t).
+\end{equation}
+
+\section{A fully expanded complex form}
+We now compute $R(t)$ explicitly as a finite sum of roots of unity and plug it back into \eqref{eq:piecewise}.
+
+\begin{lemma}[Fourier expansion of the remainder]\label{lem:R}
+Let $t\in\Z$ and $\omega=\e^{2\pi i/m}$. Then
+\begin{equation}\label{eq:R}
+R(t)\;=\;\frac{m-1}{2}\;-\;\sum_{k=1}^{m-1}\frac{\omega^{k(t+1)}}{\omega^k-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Starting from \eqref{eq:Rdef} and \eqref{eq:delta} we get
+\[
+R(t)=\frac1m\sum_{k=0}^{m-1}\omega^{k t}\sum_{r=0}^{m-1} r\,\omega^{-k r}.
+\]
+The inner sum equals $m(m-1)/2$ for $k=0$, and for $k\neq0$ one has
+$\sum_{r=0}^{m-1} r q^r = -\frac{m}{1-q}$ whenever $q^m=1$, $q\neq1$.
+Setting $q=\omega^{-k}$ gives $\sum_{r=0}^{m-1} r\,\omega^{-k r}=-\frac{m}{1-\omega^{-k}}
+=-\frac{m\,\omega^{k}}{\omega^{k}-1}$. Substituting and simplifying yields \eqref{eq:R}.
+\end{proof}
+
+\begin{theorem}[Branch-free complex form]\label{thm:main}
+For $x\in\Z$ define
+\begin{equation}\label{eq:PxBx}
+P(x)=\frac1m\sum_{j=0}^{m-1}\omega^{jx},
+\qquad
+B(x)=a x+\frac{m+1}{2}+\sum_{k=1}^{m-1}\frac{\omega^{k(a x+1)}}{\omega^k-1}.
+\end{equation}
+Then the function
+\begin{equation}\label{eq:f-raw}
+\boxed{\quad
+f(x)=B(x)\;+\;P(x)\Bigl(\frac{x}{m}-B(x)\Bigr)
+\quad}
+\end{equation}
+coincides with the piecewise map \eqref{eq:piecewise} for all $x\in\Z$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:projectors}, $P(x)=1$ exactly when $m\mid x$ and $P(x)=0$ otherwise.
+If $m\mid x$ then $P(x)=1$ and \eqref{eq:f-raw} gives $f(x)=\frac{x}{m}$.
+If $m\nmid x$ then $P(x)=0$ and \eqref{eq:f-raw} gives $f(x)=B(x)$.
+Using Lemma~\ref{lem:R} with $t=ax$,
+\[
+B(x)=a x+\frac{m+1}{2}+\sum_{k=1}^{m-1}\frac{\omega^{k(a x+1)}}{\omega^k-1}
+= a x + m - R(ax),
+\]
+which is the ``otherwise'' branch of \eqref{eq:piecewise}.
+\end{proof}
+
+\begin{remark}[Compact alternative]
+One can also write
+\[
+f(x)=\frac{x}{m}\,P(x)+\bigl(1-P(x)\bigr)\,\Bigl[a x + m - R(a x)\Bigr],
+\]
+with $R$ expanded by \eqref{eq:R}. The affine form \eqref{eq:f-raw} makes the branch elimination most transparent.
+\end{remark}
+
+\section{Integer output and a real form}
+\begin{proposition}[Exactness]\label{prop:integer}
+For every integer $x$, the value $f(x)$ given by \eqref{eq:f-raw} is an integer and equals \eqref{eq:piecewise}.
+\end{proposition}
+\begin{proof}
+This is immediate from Theorem~\ref{thm:main}. Although \eqref{eq:f-raw} is written in $\mathbb{C}$, the projectors take values in $\{0,1\}$ on $\Z$, so $f(\Z)\subset\Z$.
+\end{proof}
+
+\begin{proposition}[Real cotangent variant]
+For $\theta\in\mathbb{R}$,
+$\displaystyle\frac{1}{\e^{i\theta}-1}=\frac12-\frac{i}{2}\cot\!\left(\frac{\theta}{2}\right)$.
+Pairing the terms $k$ and $m-k$ in \eqref{eq:R} yields a purely real expression for $R(t)$ (hence for $B(x)$ and $f(x)$).
+\end{proposition}
+\begin{remark}
+In floating-point implementations, tiny imaginary parts may appear due to rounding; they cancel analytically. Rounding $\Re f(x)$ to the nearest integer recovers the exact output.
+\end{remark}
+
+\section{Iterates, composition, and the accelerated view}
+Because \eqref{eq:f-raw} defines a bona fide function $f:\Z\to\Z$, one may iterate it:
+\[
+f^{\circ n}(x)=\underbrace{f(f(\cdots f(x)\cdots))}_{n\ \text{times}}.
+\]
+Compositional closure within the ``language'' (finite sums of $\omega^{k\,g(x)}$ multiplied by linear terms in $x$) is preserved, though $P(f(x))$ introduces nested exponents $\omega^{j f(x)}$.
+
+A convenient two-step (accelerated) perspective is: if $m\nmid x$ then $f(x)$ is a multiple of $m$, hence
+\[
+f^{\circ 2}(x)=\frac{f(x)}{m}
+=\left\lceil\frac{a x+1}{m}\right\rceil.
+\]
+When $m\mid x$, $f^{\circ 2}(x)=\frac{a x}{m}+ \Bigl(m-\bigl(\frac{a x}{m}\bmod m\bigr)\Bigr)$.
+This macro-dynamics is useful for growth/decay heuristics.
+
+\section{Special cases}
+\paragraph{Classical Collatz.} For $(m,a)=(2,3)$ one has $\omega=-1$ and
+\[
+P(x)=\tfrac12\bigl(1+(-1)^x\bigr)=\cos^2\!\left(\tfrac{\pi x}{2}\right).
+\]
+The remainder identity gives $R(3x)\equiv 3x\bmod 2\in\{0,1\}$, and \eqref{eq:f-raw} reduces to $f(x)=x/2$ for even $x$ and $f(x)=3x+1$ for odd $x$.
+
+\paragraph{Ternary example.} For $m=3$ and general $a$, \eqref{eq:f-raw} uses $\omega=\e^{2\pi i/3}$ with two nontrivial terms $k=1,2$, giving an explicit finite expression with no case splitting.
+
+\section{Concluding remarks and directions}
+The representation \eqref{eq:f-raw} packages the arithmetic of divisibility and remainders into linear combinations of $m$-th roots of unity. This can be exploited to:
+\begin{itemize}
+\item build branchless symbolic or numerical implementations that are still exact on $\Z$;
+\item analyze averages by exchanging sums and expectations when $x$ is taken over complete residue classes;
+\item generalize to multi-branch maps via residue projectors $\delta_r(\cdot)$ (choose among $m$ different affine updates).
+\end{itemize}
+Future work includes spectral/DFT viewpoints on the accelerated map $x\mapsto \ceil{(a x+1)/m}$, cycle detection via character sums, and mean growth heuristics.
+
+\section*{Acknowledgments}
+This note isolates and formalizes a branch-free complex formula that practitioners often use implicitly via the orthogonality of roots of unity.
+
+\end{document}

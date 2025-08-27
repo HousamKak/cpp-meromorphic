@@ -1,0 +1,70 @@
+# Ignore build artifacts
+build/
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.pdb
+*.idb
+*.ilk
+*.log
+
+# Ignore CMake files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+rules.ninja
+
+# Ignore temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.old
+*.orig
+
+# Ignore user-specific files
+*.user
+*.suo
+*.ncb
+*.vcxproj.user
+*.DS_Store
+Thumbs.db
+
+# Ignore other unnecessary files
+*.log
+*.out
+*.pyc
+*.pyo
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+*.ipr
+*.iws
+
+# Ignore LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.log
+*.out
+*.lot
+*.lof
+*.nav
+*.snm
+*.vrb
+*.xdv

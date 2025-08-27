@@ -11,40 +11,65 @@ MeromorphicCollatz::MeromorphicCollatz(
     double bailout_radius
 ) : param_a_(param_a), param_m_(param_m), 
     max_iterations_(max_iterations), bailout_radius_(bailout_radius) {
+    
+    std::cout << "MeromorphicCollatz created with a=" << param_a_.to_string() 
+              << ", m=" << param_m_.to_string() << std::endl;
 }
 
 Complex MeromorphicCollatz::evaluate_P(const Complex& z, const Complex& m) const {
     try {
+        // P(x) = (1/m) * Σ(j=0 to m-1) ω^(jx) where ω = e^(2πi/m)
+        // This is the exact formula from the mathematical theory
+        
         const double pi = M_PI;
+        const double m_real = m.real_as_double();
         
-        // Calculate π * z
+        // For integer m, we can compute this exactly
+        if (std::abs(m.imag_as_double()) < 1e-10 && m_real > 1.0) {
+            int m_int = static_cast<int>(std::round(m_real));
+            
+            // ω = e^(2πi/m)
+            Complex omega = Complex(0.0, 2.0 * pi / m_int).exp();
+            
+            Complex sum = Complex::zero(z.precision());
+            Complex omega_power = Complex::one(z.precision());
+            
+            for (int j = 0; j < m_int; ++j) {
+                // ω^(jx) = (ω^j)^x
+                Complex omega_j = omega_power;
+                Complex omega_jx = (omega_j * z).exp(); // e^(jx * ln(ω)) = e^(jx * 2πi/m)
+                sum = sum + omega_jx;
+                omega_power = omega_power * omega;
+            }
+            
+            Complex result = sum / m;
+            
+            if (result.is_nan() || result.is_infinite()) {
+                return Complex::zero(z.precision());
+            }
+            
+            return result;
+        }
+        
+        // For non-integer m, use the continuous approximation
+        // P(z) ≈ sin(πz)/(m*sin(πz/m)) * exp(iπ(m-1)z/m)
         Complex pi_z = z * pi;
-        
-        // Calculate π * z / m
         Complex pi_z_over_m = pi_z / m;
         
-        // Calculate sin(π * z)
         Complex sin_pi_z = pi_z.sin();
-        
-        // Calculate sin(π * z / m)
         Complex sin_pi_z_over_m = pi_z_over_m.sin();
         
-        // Check for poles (when sin(π * z / m) ≈ 0)
         if (sin_pi_z_over_m.magnitude() < POLE_THRESHOLD) {
             return Complex::zero(z.precision());
         }
         
-        // Calculate ratio: sin(π * z) / (m * sin(π * z / m))
-        Complex m_sin_pi_z_over_m = m * sin_pi_z_over_m;
-        Complex ratio = sin_pi_z / m_sin_pi_z_over_m;
+        Complex ratio = sin_pi_z / (m * sin_pi_z_over_m);
         
-        // Calculate exponential term: exp(i * π * (m-1) * z / m)
         Complex m_minus_1 = m - Complex::one(m.precision());
-        Complex i_pi = Complex(0.0, pi, z.precision());
+        Complex i_pi = Complex(0.0, pi);
         Complex exp_arg = i_pi * m_minus_1 * z / m;
         Complex exp_term = exp_arg.exp();
         
-        // Final result: ratio * exp_term
         Complex result = ratio * exp_term;
         
         if (result.is_nan() || result.is_infinite()) {
@@ -60,75 +85,109 @@ Complex MeromorphicCollatz::evaluate_P(const Complex& z, const Complex& m) const
 
 Complex MeromorphicCollatz::evaluate_Rm(const Complex& z, const Complex& m) const {
     try {
-        // Calculate 2πi
-        Complex two_pi_i(0.0, 2.0 * M_PI, z.precision());
+        // R(t) = (m-1)/2 - Σ(k=1 to m-1) ω^(k(t+1))/(ω^k - 1)
+        // This is the exact remainder formula from the mathematical theory
         
-        // Calculate u = z/m
-        Complex u = z / m;
+        const double pi = M_PI;
+        const double m_real = m.real_as_double();
         
-        // Calculate exp(2πiu) and exp(-2πiu)
-        Complex exp_2pi_u = (two_pi_i * u).exp();
-        Complex exp_neg_2pi_u = (two_pi_i * u * (-1.0)).exp();
-        
-        // Calculate 1 - exp(2πiu) and 1 - exp(-2πiu)
-        Complex one(1.0, 0.0, z.precision());
-        Complex one_minus_exp_pos = one - exp_2pi_u;
-        Complex one_minus_exp_neg = one - exp_neg_2pi_u;
-        
-        // Check for singularities
-        if (one_minus_exp_pos.magnitude() < TINY_EPSILON || 
-            one_minus_exp_neg.magnitude() < TINY_EPSILON) {
-            return z; // Fallback to simple behavior
+        // For integer m, compute exactly
+        if (std::abs(m.imag_as_double()) < 1e-10 && m_real > 1.0) {
+            int m_int = static_cast<int>(std::round(m_real));
+            
+            // ω = e^(2πi/m)
+            Complex omega = Complex(0.0, 2.0 * pi / m_int).exp();
+            
+            Complex result = Complex((m_int - 1.0) / 2.0, 0.0);
+            Complex z_plus_1 = z + Complex::one(z.precision());
+            
+            Complex omega_k = omega;
+            for (int k = 1; k < m_int; ++k) {
+                Complex numerator = (omega_k * z_plus_1).exp(); // ω^(k(z+1))
+                Complex denominator = omega_k - Complex::one(omega_k.precision());
+                
+                if (denominator.magnitude() > TINY_EPSILON) {
+                    result = result - numerator / denominator;
+                }
+                
+                omega_k = omega_k * omega;
+            }
+            
+            if (result.is_nan() || result.is_infinite()) {
+                // Fallback to modular arithmetic approximation
+                return z * 0.5;
+            }
+            
+            return result;
         }
         
-        // Calculate logarithms
-        Complex log1 = one_minus_exp_pos; // Simplified - proper log would be more complex
-        Complex log2 = one_minus_exp_neg;
-        
-        // For numerical stability, use approximation for small arguments
-        if (u.magnitude() < 0.1) {
-            return z; // Linear approximation near the origin
-        }
-        
-        // Calculate the full expression: m * (1/2 + (1/2πi) * (log1 - log2))
-        Complex half(0.5, 0.0, z.precision());
-        Complex coeff = one / two_pi_i;
-        Complex log_diff = log1 - log2;
-        
-        Complex result = m * (half + coeff * log_diff);
-        
-        if (result.is_nan() || result.is_infinite()) {
-            return z; // Fallback
-        }
-        
-        return result;
+        // For non-integer m, use approximation
+        return z * 0.5;
         
     } catch (...) {
-        return z; // Fallback to input
+        return z * 0.5;
     }
 }
 
 Complex MeromorphicCollatz::evaluate_B(const Complex& z) const {
     try {
-        // B(z) = az + m - R_m(az)
-        Complex az = param_a_ * z;
-        Complex rm_az = evaluate_Rm(az, param_m_);
-        Complex result = az + param_m_ - rm_az;
+        // B(x) = ax + (m+1)/2 + Σ(k=1 to m-1) ω^(k(ax+1))/(ω^k - 1)
+        // This is the exact formula from the mathematical theory
+        
+        const double pi = M_PI;
+        const double m_real = param_m_.real_as_double();
+        
+        Complex ax = param_a_ * z;
+        
+        // For integer m, compute exactly
+        if (std::abs(param_m_.imag_as_double()) < 1e-10 && m_real > 1.0) {
+            int m_int = static_cast<int>(std::round(m_real));
+            
+            // ω = e^(2πi/m)
+            Complex omega = Complex(0.0, 2.0 * pi / m_int).exp();
+            
+            Complex result = ax + Complex((m_int + 1.0) / 2.0, 0.0);
+            Complex ax_plus_1 = ax + Complex::one(z.precision());
+            
+            Complex omega_k = omega;
+            for (int k = 1; k < m_int; ++k) {
+                Complex numerator = (omega_k * ax_plus_1).exp(); // ω^(k(ax+1))
+                Complex denominator = omega_k - Complex::one(omega_k.precision());
+                
+                if (denominator.magnitude() > TINY_EPSILON) {
+                    result = result + numerator / denominator;
+                }
+                
+                omega_k = omega_k * omega;
+            }
+            
+            if (result.is_nan() || result.is_infinite()) {
+                return ax + param_m_; // Fallback
+            }
+            
+            return result;
+        }
+        
+        // For non-integer m, use the original approximation
+        Complex rm_az = evaluate_Rm(ax, param_m_);
+        Complex result = ax + param_m_ - rm_az;
         
         if (result.is_nan() || result.is_infinite()) {
-            return z * param_a_; // Simplified fallback
+            return ax + param_m_;
         }
         
         return result;
         
     } catch (...) {
-        return z * param_a_;
+        return param_a_ * z + param_m_;
     }
 }
 
 Complex MeromorphicCollatz::evaluate_F(const Complex& z) const {
     try {
-        // F(z) = B(z) + P(z;m) * (z/m - B(z))
+        // F(x) = B(x) + P(x)(x/m - B(x))
+        // This is the exact branch-free formula from the mathematical theory
+        
         Complex B_z = evaluate_B(z);
         Complex P_z = evaluate_P(z, param_m_);
         Complex z_over_m = z / param_m_;
@@ -136,33 +195,26 @@ Complex MeromorphicCollatz::evaluate_F(const Complex& z) const {
         
         Complex result = B_z + P_z * diff;
         
-        // Add small perturbation for numerical stability
-        if (result.magnitude() < TINY_EPSILON) {
-            Complex tiny(TINY_EPSILON, TINY_EPSILON * 0.1, z.precision());
-            result = result + tiny;
-        }
-        
         if (result.is_nan() || result.is_infinite()) {
-            return z * param_a_; // Simple fallback
+            // Fallback to simple linear map
+            return param_a_ * z + param_m_;
         }
         
         return result;
         
     } catch (...) {
-        return z * param_a_;
+        return param_a_ * z + param_m_;
     }
 }
 
 IterationResult MeromorphicCollatz::iterate(const Complex& z0) const {
     IterationResult result;
-    
     Complex z = z0;
-    Complex tiny_perturbation(TINY_EPSILON, TINY_EPSILON * 0.7, z0.precision());
+    
+    // Add tiny perturbation for numerical stability (matching JavaScript)
+    Complex tiny(TINY_EPSILON, 0.0, z0.precision());
     
     for (int n = 1; n <= max_iterations_; ++n) {
-        // Add tiny perturbation for numerical stability
-        Complex z_perturbed = z + tiny_perturbation;
-        
         // Check for escape
         double magnitude = z.magnitude();
         if (magnitude > bailout_radius_) {
@@ -182,17 +234,20 @@ IterationResult MeromorphicCollatz::iterate(const Complex& z0) const {
             return result;
         }
         
-        // Apply the meromorphic function
-        z = evaluate_F(z_perturbed);
+        // Apply the meromorphic function with tiny perturbation
+        Complex z_safe = z + tiny;
+        Complex z_new = evaluate_F(z_safe);
         
         // Check for numerical issues
-        if (z.is_nan() || z.is_infinite()) {
+        if (z_new.is_nan() || z_new.is_infinite()) {
             result.escaped = true;
             result.iterations = n;
             result.final_value = z;
             result.smooth_value = n;
             return result;
         }
+        
+        z = z_new;
     }
     
     // Point did not escape

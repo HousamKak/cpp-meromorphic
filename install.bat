@@ -16,7 +16,7 @@ if not exist "D:\mysys\usr\bin\bash.exe" (
 echo Step 1: Installing/updating dependencies...
 echo ============================================================
 "D:\mysys\usr\bin\bash.exe" -l -c "pacman -Syu --noconfirm"
-"D:\mysys\usr\bin\bash.exe" -l -c "pacman -S --needed --noconfirm mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc mingw-w64-x86_64-mpfr mingw-w64-x86_64-gmp mingw-w64-x86_64-sfml mingw-w64-x86_64-pkg-config"
+"D:\mysys\usr\bin\bash.exe" -l -c "pacman -S --needed --noconfirm mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc mingw-w64-x86_64-mpfr mingw-w64-x86_64-gmp mingw-w64-x86_64-sfml mingw-w64-x86_64-pkgconf"
 
 if errorlevel 1 (
     echo WARNING: Some dependency installation warnings occurred.
@@ -26,7 +26,7 @@ if errorlevel 1 (
 echo.
 echo Step 2: Building project...
 echo ============================================================
-"D:\mysys\usr\bin\bash.exe" -l -c "cd '/d/Acadamics and Work/Work/Research/Collatz Conjecture/exploring extended collatz/cpp meromorphic' && rm -rf build && ./build.sh"
+"D:\mysys\usr\bin\bash.exe" -l -c "cd '/d/Acadamics and Work/Work/Research/Collatz Conjecture/cpp meromorphic' && rm -rf build && ./build.sh"
 
 if errorlevel 1 (
     echo ERROR: Build failed! 
